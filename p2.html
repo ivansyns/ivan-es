@@ -660,8 +660,22 @@
        el comentario de `swapToWebpFallback` en index.html ya avisaba; p2 se
        quedó atrás en las dos ocasiones. Atado al id, que es lo único que el
        relevo conserva, cubre el vídeo y el relevo a la vez. */
-    .hero-media video,
-    .hero-media #pieceVideo { mix-blend-mode: lighten; }
+    /* ⚠ SIN `mix-blend-mode: lighten` DESDE 2026-11-25, y es obligatorio, no una
+         preferencia. Ese blend existía porque el clip anterior era un render
+         OPACO SOBRE NEGRO: lighten toma el máximo por canal, el negro pierde
+         contra el papel y la pieza quedaba flotando sin marco. El vídeo nuevo
+         es la pieza REAL en la mano de Ivan, sobre piel y madera — valores
+         altos en los tres canales. Bajo lighten la mano se lavaría contra el
+         fondo claro de la página y sólo quedaría un fantasma. Tampoco se le
+         recorta el fondo: es metraje, no un render, y recortar una mano es
+         justo lo que delataría que se ha manipulado. Se pinta tal cual, con
+         esquinas redondeadas, y deja de fingir que flota. */
+      .hero-media video,
+      .hero-media #pieceVideo {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 18px 44px -24px rgba(0,0,0,.35);
+      }
     .hero-copy { display: flex; flex-direction: column; gap: 22px; }
     /* The H1 wraps the carved-text SVG; the visible glyphs come from <text> below.
        Same recipe as the AROMAZLA wordmark on aromazla.html. */
@@ -1373,9 +1387,9 @@
                  opaque on black, so lighten drops its matte and it is invisible
                  against the plate the instant it decodes. -->
               <video disablepictureinpicture id="pieceVideo" autoplay loop muted playsinline preload="metadata" aria-hidden="true"
-                   poster="assets/p2/lacrimosa-hero-poster.webp">
-              <source src="assets/p2/lacrimosa-hero.webm" type="video/webm">
-              <source src="assets/p2/lacrimosa-hero.mp4"  type="video/mp4">
+                   poster="assets/p2/real2-hero-poster.webp">
+              <source src="assets/p2/real2-hero.webm" type="video/webm">
+              <source src="assets/p2/real2-hero.mp4"  type="video/mp4">
             </video>
           </div>
           <div class="hero-copy reveal">
@@ -1428,24 +1442,34 @@
 
          <!-- Pendant gallery thumbs — full-width row beneath both pendant + copy -->
          <div class="hero-thumbs reveal" id="heroThumbs" role="list" aria-label="Lacrimosa gallery">
-           <button class="hero-thumb" type="button" data-idx="0" aria-label="Open gallery — video">
+           <!-- ⚠ PRIMERA, Y ES UNA DECISIÓN. Es la única pieza de material que
+                demuestra que la joya EXISTE: el resto son render, CAD y gema
+                suelta, que prueban el diseño, no el objeto terminado. Va
+                delante porque es lo que alguien necesita ver para creerlo.
+                El primer fotograma va a fichero porque iOS Safari no pinta
+                un póster sacado del propio vídeo. -->
+           <button class="hero-thumb" type="button" data-idx="0" aria-label="Open gallery — Lacrimosa on film">
+             <img src="assets/p2/real2-frame.jpg" alt="" loading="lazy">
+             <span class="hero-thumb-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19"/></svg></span>
+           </button>
+           <button class="hero-thumb" type="button" data-idx="1" aria-label="Open gallery — video">
              <!-- First frame pulled out of dia.webm with ffmpeg, for the same
                   reason p1 does it: iOS Safari will not paint a poster from the
                   video itself, so without this the tile sits empty. -->
              <img src="assets/p2/l2-frame.jpg" alt="" loading="lazy">
              <span class="hero-thumb-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19"/></svg></span>
            </button>
-           <button class="hero-thumb" type="button" data-idx="1" aria-label="Open gallery — video 2">
+           <button class="hero-thumb" type="button" data-idx="2" aria-label="Open gallery — video 2">
              <img src="assets/s3/dia-frame.jpg" alt="" loading="lazy">
              <span class="hero-thumb-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19"/></svg></span>
            </button>
-           <button class="hero-thumb" type="button" data-idx="2" aria-label="Open gallery — image 1">
+           <button class="hero-thumb" type="button" data-idx="3" aria-label="Open gallery — image 1">
              <img src="assets/s3/dia2.webp" alt="" loading="lazy">
            </button>
-           <button class="hero-thumb" type="button" data-idx="3" aria-label="Open gallery — image 2">
+           <button class="hero-thumb" type="button" data-idx="4" aria-label="Open gallery — image 2">
              <img src="assets/s3/dia3.webp" alt="" loading="lazy">
            </button>
-           <button class="hero-thumb" type="button" data-idx="4" aria-label="Open gallery — technical drawing">
+           <button class="hero-thumb" type="button" data-idx="5" aria-label="Open gallery — technical drawing">
              <!-- The CAD sheet is a wide landscape; a square thumb cropped from its
                   centre would land on empty paper, so this thumb is cut around the
                   largest rendered view instead. -->
@@ -1701,7 +1725,7 @@
         if (lpmFallbackTriggered || !pieceVideo) return;
         lpmFallbackTriggered = true;
         const img = new Image(530, 548);
-        img.src = 'assets/p2/lacrimosa-hero-poster.webp';   // frame 0 of the clip itself
+        img.src = 'assets/p2/real2-hero-poster.webp';   // frame 0 of the clip itself
         img.alt = '';
         img.id = 'pieceVideo';
         img.setAttribute('aria-hidden', 'true');
@@ -1841,6 +1865,9 @@
       // (2 columns) fills two clean rows. assets/s3/dia5.webp is a fifth
       // photograph of the same stone, unused only for that reason.
       const items = [
+        // la pieza real, filmada. Ver la nota de la miniatura: es lo único
+        // que demuestra que la joya existe, así que abre la galería.
+        { type: 'video', srcs: ['assets/p2/real2.webm', 'assets/p2/real2.mp4'] },
         { type: 'video', srcs: ['assets/p2/l2.webm', 'assets/p2/l2.mp4'] },
         { type: 'video', srcs: ['assets/s3/dia.webm', 'assets/s3/dia.mp4'] },
         { type: 'image', src: 'assets/s3/dia2.webp' },

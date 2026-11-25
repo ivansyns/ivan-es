@@ -557,7 +557,7 @@
          consistent across breakpoints. */
       .hero-statue {
         position: static;
-        order: 2;
+        order: 3;   /* detrás del colgante */
         width: min(58vw, 280px);
         height: auto;
         margin-top: clamp(16px, 3vh, 36px);
@@ -725,7 +725,12 @@
        The ground it blends against is painted on .hpanels / .hero. */
     .door-visual.hero-door {
       position: relative;
-      order: 3;
+      /* ⚠ ORDEN INVERTIDO EN MÓVIL (Ivan, 2026-11-25): el colgante de Aromazla va
+           PRIMERO y el busto después. Se cambia el `order`, NO el marcado: el DOM
+           sigue teniendo el busto primero porque de ahí depende el apilado del
+           blend —ver la nota de aquí al lado sobre no poner z-index—, y reordenar
+           el HTML habría movido también el contexto de pintado. */
+        order: 2;
       width: min(88vw, 420px);
       /* The gap from the bust. They stack in one centred column on mobile, so
          too little air here reads as one object with two halves rather than

@@ -660,8 +660,22 @@
        comentario de `swapToWebpFallback` en index.html — allí se arregló
        poniendo el blend en línea y aquí no se hizo. Atado al id, que es lo
        único que el relevo conserva, cubre el vídeo y el relevo a la vez. */
-    .hero-media video,
-    .hero-media #pieceVideo { mix-blend-mode: lighten; }
+    /* ⚠ SIN `mix-blend-mode: lighten` DESDE 2026-11-25, y es obligatorio, no una
+         preferencia. Ese blend existía porque el clip anterior era un render
+         OPACO SOBRE NEGRO: lighten toma el máximo por canal, el negro pierde
+         contra el papel y la pieza quedaba flotando sin marco. El vídeo nuevo
+         es la pieza REAL en la mano de Ivan, sobre piel y madera — valores
+         altos en los tres canales. Bajo lighten la mano se lavaría contra el
+         fondo claro de la página y sólo quedaría un fantasma. Tampoco se le
+         recorta el fondo: es metraje, no un render, y recortar una mano es
+         justo lo que delataría que se ha manipulado. Se pinta tal cual, con
+         esquinas redondeadas, y deja de fingir que flota. */
+      .hero-media video,
+      .hero-media #pieceVideo {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 18px 44px -24px rgba(0,0,0,.35);
+      }
     .hero-copy { display: flex; flex-direction: column; gap: 22px; }
     /* The H1 wraps the carved-text SVG; the visible glyphs come from <text> below.
        Same recipe as the AROMAZLA wordmark on aromazla.html. */
@@ -1358,9 +1372,9 @@
                  opaque on black, so lighten drops its matte and it is invisible
                  against the plate the instant it decodes. -->
               <video disablepictureinpicture id="pieceVideo" autoplay loop muted playsinline preload="metadata" aria-hidden="true"
-                   poster="assets/p1/equinoccio-hero-poster.webp">
-              <source src="assets/p1/equinoccio-hero.webm" type="video/webm">
-              <source src="assets/p1/equinoccio-hero.mp4"  type="video/mp4">
+                   poster="assets/p1/real1-hero-poster.webp">
+              <source src="assets/p1/real1-hero.webm" type="video/webm">
+              <source src="assets/p1/real1-hero.mp4"  type="video/mp4">
             </video>
           </div>
           <div class="hero-copy reveal">
@@ -1412,16 +1426,26 @@
 
          <!-- Pendant gallery thumbs — full-width row beneath both pendant + copy -->
          <div class="hero-thumbs reveal" id="heroThumbs" role="list" aria-label="Equinoccio gallery">
-           <button class="hero-thumb" type="button" data-idx="0" aria-label="Open gallery — video">
+           <!-- ⚠ PRIMERA, Y ES UNA DECISIÓN. Es la única pieza de material que
+                demuestra que la joya EXISTE: el resto son render, CAD y gema
+                suelta, que prueban el diseño, no el objeto terminado. Va
+                delante porque es lo que alguien necesita ver para creerlo.
+                El primer fotograma va a fichero porque iOS Safari no pinta
+                un póster sacado del propio vídeo. -->
+           <button class="hero-thumb" type="button" data-idx="0" aria-label="Open gallery — Equinoccio on film">
+             <img src="assets/p1/real1-frame.jpg" alt="" loading="lazy">
+             <span class="hero-thumb-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19"/></svg></span>
+           </button>
+           <button class="hero-thumb" type="button" data-idx="1" aria-label="Open gallery — video">
              <!-- First frame pulled out with ffmpeg: iOS Safari will not paint a
                   poster from the video itself, so the tile would sit empty. -->
              <img src="assets/p1/e1-frame.jpg" alt="" loading="lazy">
              <span class="hero-thumb-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19"/></svg></span>
            </button>
-           <button class="hero-thumb" type="button" data-idx="1" aria-label="Open gallery — image">
+           <button class="hero-thumb" type="button" data-idx="2" aria-label="Open gallery — image">
              <img src="assets/p1/sap6.png" alt="" loading="lazy">
            </button>
-           <button class="hero-thumb" type="button" data-idx="2" aria-label="Open gallery — technical drawing">
+           <button class="hero-thumb" type="button" data-idx="3" aria-label="Open gallery — technical drawing">
              <!-- The CAD sheet is a wide landscape; a square thumb cropped from its
                   centre would land on empty paper, so this thumb is cut around the
                   largest rendered view instead. -->
@@ -1679,7 +1703,7 @@
         if (lpmFallbackTriggered || !pieceVideo) return;
         lpmFallbackTriggered = true;
         const img = new Image(424, 730);
-        img.src = 'assets/p1/equinoccio-hero-poster.webp';   // frame 0 of the clip itself
+        img.src = 'assets/p1/real1-hero-poster.webp';   // frame 0 of the clip itself
         img.alt = '';
         img.id = 'pieceVideo';
         img.setAttribute('aria-hidden', 'true');
@@ -1820,6 +1844,9 @@
       // which is why gallery videos took forever or appeared as a black slide.
       // Anything added here goes through ffmpeg first; see WORKLOG.md §6.
       const items = [
+        // la pieza real, filmada. Ver la nota de la miniatura: es lo único
+        // que demuestra que la joya existe, así que abre la galería.
+        { type: 'video', srcs: ['assets/p1/real1.webm', 'assets/p1/real1.mp4'] },
         { type: 'video', srcs: ['assets/p1/e1.webm', 'assets/p1/e1.mp4'] },
         { type: 'image', src: 'assets/p1/sap6.png' },
         // last: the CAD sheet. A drawing by the maker, not a third-party

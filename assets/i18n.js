@@ -96,6 +96,11 @@
       'contact.meta.description': 'Reach Iván Alzamora directly — Instagram @ivan.alzam, WhatsApp +34 646 853 773.',
       'contact.meta.ogTitle': 'Contact — Iván Alzamora',
       'contact.meta.ogDescription': "Let's talk. Instagram @ivan.alzam · WhatsApp +34 646 853 773.",
+      /* 404 */
+      'nf.eyebrow': 'Error 404',
+      'nf.title': 'That page does not exist',
+      'nf.lede': 'It may have moved, or it may never have been here. <em>Nothing is lost</em> — the work is still a click away.',
+      'nf.cta': 'Back to the start',
       'contact.eyebrow': 'Contact · direct',
       'contact.title': "Let's talk",
       'contact.lede': "For commissions, collaborations, or just to say hi — <em>I'm here</em>.",
@@ -271,6 +276,11 @@
       'contact.meta.description': 'Contacta directamente con Iván Alzamora — Instagram @ivan.alzam, WhatsApp +34 646 853 773.',
       'contact.meta.ogTitle': 'Contacto — Iván Alzamora',
       'contact.meta.ogDescription': 'Hablemos. Instagram @ivan.alzam · WhatsApp +34 646 853 773.',
+      /* 404 */
+      'nf.eyebrow': 'Error 404',
+      'nf.title': 'Esa página no existe',
+      'nf.lede': 'Puede que se haya movido, o puede que nunca estuviera aquí. <em>No se ha perdido nada</em>: el trabajo sigue a un clic.',
+      'nf.cta': 'Volver al principio',
       'contact.eyebrow': 'Contacto · directo',
       'contact.title': 'Hablemos',
       'contact.lede': 'Para encargos, colaboraciones, o simplemente para saludar — <em>aquí estoy</em>.',

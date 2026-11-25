@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# work y work-wip quedan fuera a propósito: la primera es el aviso de «en
+# obras» y la segunda la versión acabada esperando imágenes. Las dos llevan
+# noindex; aquí no se repite la orden, sólo se deja de anunciarlas.
+Sitemap: https://ivan.es/sitemap.xml
