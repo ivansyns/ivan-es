@@ -417,32 +417,52 @@
          Por debajo de 901px vuelven a ser fila: en vertical no hay hueco que
          llenar y una columna de miniaturas estrecharía el vídeo. */
       @media (min-width: 901px) {
+        /* ⚠ UNA SOLA PIEZA, NO DOS. El hueco era de hasta 28px mientras las
+           miniaturas se separaban 10 entre sí, así que el vídeo se leía como un
+           bloque y el mosaico como otro. Mismo hueco en los dos ejes y pasan a
+           ser una rejilla sola con una celda grande a la izquierda. */
         .hero-pair {
           display: grid;
           grid-template-columns: auto minmax(120px, 1fr);
-          align-items: start;
-          gap: clamp(16px, 1.8vw, 28px);
+          align-items: stretch;
+          gap: 10px;
         }
-        /* ⚠ ANCHO EXPLÍCITO, O LA CAJA COLAPSA A CERO. El <video> va en
-           `position:absolute`, así que .hero-media no tiene contenido en flujo
-           y una columna `auto` la mide en 0 — con `aspect-ratio: 4/5` eso deja
-           también 0 de alto. Su altura real la fija `max-height: 60vh`, de modo
-           que su ancho es 60vh x 4/5 = 48vh; se dice aquí para que la rejilla
-           tenga algo que medir. */
-        /* ⚠ NADA DE PORCENTAJES AQUÍ: la columna es `auto`, así que su tamaño depende
-           del contenido y un `%` del contenido depende de la columna — el
-           navegador rompe el bucle resolviendo a 0 y la caja desaparecía. Sólo
-           unidades absolutas. 60vh de alto x 4/5 = 48vh de ancho. */
-        .hero-pair .hero-media { width: min(48vh, 400px); min-width: 0; }
+        /* ⚠ NADA DE PORCENTAJES AQUÍ: la columna es `auto`, así que su tamaño
+           depende del contenido y un `%` del contenido depende de la columna —
+           el navegador rompe el bucle resolviendo a 0 y la caja desaparecía.
+           Sólo unidades absolutas. 60vh de alto x 4/5 = 48vh de ancho. */
+        .hero-pair .hero-media { width: min(48vh, 400px); min-width: 0; align-self: start; }
+        /* ⚠ SIN EL RELLENO DEL 7%/10%. Existía para el render que flotaba sin
+           marco: daba aire alrededor de una pieza recortada. Con metraje
+           enmarcado hace lo contrario — encoge el vídeo DENTRO de su caja, de
+           modo que las alturas coincidían al medir (500 y 500) y aun así el
+           clip se veía 70px más corto que el mosaico. El marco ES el vídeo. */
+        .hero-pair .hero-media > video,
+        .hero-pair .hero-media > img { padding: 0; object-fit: cover; }
+
+        /* ⚠ EL MOSAICO SE AJUSTA AL VÍDEO, NO AL REVÉS. Con `aspect-ratio: 1/1`
+           por celda, seis miniaturas hacían tres filas cuadradas y el mosaico
+           acababa MÁS ALTO que el clip — dos alturas distintas, se nota. Con
+           `grid-auto-rows: 1fr` y altura 100%, las filas se reparten el alto
+           del vídeo: tres filas en Lacrimosa, dos en Equinoccio, y el borde
+           inferior siempre coincide. */
         .panel--hero .hero-thumbs--mosaico {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          align-content: start;
+          grid-auto-rows: 1fr;
+          /* ⚠ ALTURA EXPLÍCITA, NO `100%`. El porcentaje se resuelve contra la
+             fila de la rejilla, y esa fila se dimensiona por su contenido —el
+             propio mosaico—, así que el bucle se rompe dejando las celdas a su
+             tamaño natural: con seis miniaturas sobraban 44px por abajo. Se
+             calcula la altura del vídeo a mano: su ancho es min(48vh,400px) y
+             su relación 4/5, luego su alto es min(60vh,500px). */
+          height: min(60vh, 500px);
+          min-height: 0;
           gap: 10px;
           margin: 0;
         }
         .panel--hero .hero-thumbs--mosaico .hero-thumb {
-          width: 100%; height: auto; aspect-ratio: 1 / 1;
+          width: 100%; height: 100%; aspect-ratio: auto; min-height: 0;
         }
       }
       .hero-thumb {
