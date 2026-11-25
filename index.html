@@ -871,6 +871,34 @@
       .nav-card { display: inline-flex; }
       .lang-switcher { display: none; }
     }
+    /* ══ El colgante manda — sólo en móvil (Ivan, 2026-11-25) ═══════════════
+       «la animación de Aromazla más centrada, un poco más grande, como la
+       protagonista; el nombre un poco más arriba y no tan grande; y más aire
+       entre la estatua y el colgante».
+       Se toca SÓLO bajo 1024px: en escritorio la puerta es el ancla derecha
+       del héroe y comparte línea de base con el busto, así que agrandar el
+       colgante allí rompería esa simetría. */
+    @media (max-width: 1023px) {
+      /* el nombre sube y cede cuerpo — era el que mandaba y ya no */
+      .hero { padding-top: clamp(56px, 9vh, 84px); }
+      .hero-name { max-width: min(78vw, 360px); }
+
+      /* la pieza, protagonista */
+      .door-visual-piece { height: clamp(226px, 34vh, 320px); }
+
+      /* ⚠ EL RÓTULO SE ACERCA A LA PIEZA, no se aleja. Son una unidad: con el
+         hueco de antes (hasta 32px) y el colgante más grande, AROMAZLA se leía
+         como una sección aparte en vez de como el pie de la pieza. */
+      .door-visual { gap: clamp(6px, 1.4vh, 14px); }
+      .hero-door .door-visual-mark { width: min(62%, 240px); }
+
+      /* ⚠ Y EL AIRE VA ENTRE LAS DOS PIEZAS, en el margen superior del BUSTO.
+         Desde que se invirtió el orden, ese margen es el hueco colgante→busto;
+         el de .door-visual.hero-door es ahora el hueco nombre→colgante. */
+      .hero-statue { margin-top: clamp(64px, 11vh, 128px); }
+      .door-visual.hero-door { margin-top: clamp(40px, 7vh, 76px); }
+    }
+
     @media (max-width: 540px) {
       .hero { padding: 96px 18px 124px; }  /* bottom = the 124px the name gets at the top */
       .hero-plate { padding: 28px 12px; }

@@ -408,7 +408,44 @@
       flex-wrap: wrap;
       justify-content: center;
     }
-    .hero-thumb {
+    /* ══ mosaico de escritorio ══════════════════════════════════════════
+         ⚠ A PARTIR DE 901px LAS MINIATURAS VAN AL LADO DEL VÍDEO, no debajo.
+         El clip es vertical y ocupa media columna: quedaba una franja vacía a
+         su derecha tan alta como él, y la fila de miniaturas colgando bajo
+         todo el bloque. Dentro, el hueco se llena y la galería se lee como
+         parte de la pieza en vez de como un apéndice.
+         Por debajo de 901px vuelven a ser fila: en vertical no hay hueco que
+         llenar y una columna de miniaturas estrecharía el vídeo. */
+      @media (min-width: 901px) {
+        .hero-pair {
+          display: grid;
+          grid-template-columns: auto minmax(120px, 1fr);
+          align-items: start;
+          gap: clamp(16px, 1.8vw, 28px);
+        }
+        /* ⚠ ANCHO EXPLÍCITO, O LA CAJA COLAPSA A CERO. El <video> va en
+           `position:absolute`, así que .hero-media no tiene contenido en flujo
+           y una columna `auto` la mide en 0 — con `aspect-ratio: 4/5` eso deja
+           también 0 de alto. Su altura real la fija `max-height: 60vh`, de modo
+           que su ancho es 60vh x 4/5 = 48vh; se dice aquí para que la rejilla
+           tenga algo que medir. */
+        /* ⚠ NADA DE PORCENTAJES AQUÍ: la columna es `auto`, así que su tamaño depende
+           del contenido y un `%` del contenido depende de la columna — el
+           navegador rompe el bucle resolviendo a 0 y la caja desaparecía. Sólo
+           unidades absolutas. 60vh de alto x 4/5 = 48vh de ancho. */
+        .hero-pair .hero-media { width: min(48vh, 400px); min-width: 0; }
+        .panel--hero .hero-thumbs--mosaico {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-content: start;
+          gap: 10px;
+          margin: 0;
+        }
+        .panel--hero .hero-thumbs--mosaico .hero-thumb {
+          width: 100%; height: auto; aspect-ratio: 1 / 1;
+        }
+      }
+      .hero-thumb {
       width: 96px; height: 96px;
       border: 1px solid var(--bone-line);
       background: #0E0E10;
@@ -1854,6 +1891,65 @@
         // piece rather than beside the certificate.
         { type: 'image', src: 'assets/p1/equinoccio-cad.webp' },
       ];
+      /* ⚠ EL VÍDEO DEL HÉROE TAMBIÉN ABRE LA GALERÍA (Ivan, 2026-11-25). Era el
+         único sitio donde se ve la pieza real a buen tamaño y no llevaba a
+         ninguna parte. Se engancha al CONTENEDOR, no al <video>: en Low Power
+         Mode el relevo sustituye el <video> por un <img> con el mismo id, y un
+         listener puesto en el vídeo se habría ido con él. */
+      const media = document.querySelector('.hero-media');
+      const abreGaleria = () => document.querySelector('.hero-thumb')?.click();
+      if (media) {
+        media.style.cursor = 'zoom-in';
+        media.setAttribute('role','button');
+        media.setAttribute('tabindex','0');
+        media.setAttribute('aria-label','Ver la pieza en la galería');
+        media.addEventListener('click', abreGaleria);
+        media.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abreGaleria(); }
+        });
+      }
+
+      /* ⚠ EL MOSAICO VA JUNTO AL VÍDEO, NO DENTRO. `.hero-media` es una caja de
+         relación de aspecto fija cuyo <video> está en `position:absolute;
+         inset:0` — meterle las miniaturas como hijas las dejaba en una columna
+         de rejilla de 16px, porque el vídeo ni siquiera está en el flujo.
+         La pareja se envuelve: a 901px el vídeo (432px por su 4/5 y su
+         max-height) deja ~230px libres DENTRO de su propia columna de 663px, y
+         ahí es donde entra el mosaico.
+         ⚠ Se mueve el NODO y se deshace al estrechar: dos listas en CSS —una
+         oculta— duplicarían los botones en el árbol de accesibilidad. */
+      const thumbs = document.getElementById('heroThumbs');
+      const casa = thumbs?.parentElement;
+      const rejilla = media?.parentElement;
+      let par = null;
+      const colocar = () => {
+        if (!thumbs || !media || !casa || !rejilla) return;
+        if (innerWidth >= 901) {
+          if (!par) { par = document.createElement('div'); par.className = 'hero-pair'; }
+          if (media.parentElement !== par) {
+            rejilla.insertBefore(par, media);
+            par.appendChild(media);
+          }
+          if (thumbs.parentElement !== par) par.appendChild(thumbs);
+          thumbs.classList.add('hero-thumbs--mosaico');
+        } else {
+          if (par && par.parentElement) {
+            rejilla.insertBefore(media, par);
+            casa.appendChild(thumbs);
+            par.remove();
+          }
+          thumbs.classList.remove('hero-thumbs--mosaico');
+        }
+      };
+      colocar();
+      /* sólo cambios de ANCHO: en móvil `resize` salta al retraerse la barra
+         del navegador — ver reference_mobile_resize_url_bar */
+      let anchoPrev = innerWidth;
+      addEventListener('resize', () => {
+        if (innerWidth === anchoPrev) return;
+        anchoPrev = innerWidth; colocar();
+      });
+
       const lb = document.getElementById('lightbox');
       if (!lb) return;
       const lbPos = document.getElementById('lbPos');
