@@ -834,7 +834,23 @@
     /* Hidden until the hero timeline brings them in — same reasoning as
        .hero-statue's opacity: 0. The timeline's reduced-motion branch sets the
        final state, so nothing is left invisible if the animation never runs. */
-    .door-visual-piece, .door-visual-cue { opacity: 0; }
+    /* ⚠ LA PIEZA NO SE FUNDE, Y NO ES UN OLVIDO ────────────────────────────
+       El colgante lleva `mix-blend-mode: lighten` para que su mate NEGRO
+       desaparezca contra el suelo oscuro. Una mezcla sólo puede operar sobre
+       un fondo que esté DENTRO de su propio contexto de apilado — y `opacity`
+       menor que 1 CREA uno. La línea de tiempo lo llevaba de 0 a 1 durante
+       cuatro segundos: en ese tramo el mate no tenía contra qué perder y se
+       pintaba como un RECUADRO NEGRO (Ivan lo vio al cargar la página).
+
+       ⚠ Y NO SIRVE MOVER EL FUNDIDO A UN ENVOLTORIO: probado, el envoltorio
+       pasa a ser quien crea el contexto y el recuadro vuelve igual. Tampoco
+       valen transform, filter ni clip-path — los tres crean contexto. El
+       fundido y la mezcla no pueden convivir en este elemento.
+
+       Así que la pieza está desde el primer fotograma. Lo que se pierde es su
+       entrada; lo que se gana es que nunca haya un recuadro negro. El resto de
+       la coreografía —el trazo del rótulo y el «Enter»— sigue intacta. */
+    .door-visual-cue { opacity: 0; }
 
     /* Clickability cue — tells visitors the pendant is a door, not just an image. */
     .door-visual-cue {
@@ -1172,11 +1188,12 @@
          Add a second panel back and the track transforms, the blend isolates,
          and the matte returns as a black box. -->
     <a href="aromazla.html" class="door-visual hero-door" aria-label="Enter Aromazla — jewellery collection">
-      <video disablepictureinpicture class="door-visual-piece" id="doorVideo" loop muted playsinline
-             preload="metadata" aria-hidden="true" poster="assets/p1/equinoccio-hero-poster.webp">
-        <source src="assets/p1/equinoccio-hero.webm" type="video/webm">
-        <source src="assets/p1/equinoccio-hero.mp4"  type="video/mp4">
-      </video>
+        <video disablepictureinpicture class="door-visual-piece" id="doorVideo" loop muted playsinline
+               preload="metadata" aria-hidden="true" poster="assets/p1/equinoccio-hero-poster.webp">
+          <source src="assets/p1/equinoccio-hero.webm" type="video/webm">
+          <source src="assets/p1/equinoccio-hero.mp4"  type="video/mp4">
+        </video>
+      </span>
 
       <div class="door-visual-mark" aria-label="Aromazla">
         <svg viewBox="0 0 600 86" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">
@@ -1291,7 +1308,10 @@
         // has deliberately throttled — the one device that reaches this code.
         // Raising the frame rate would double that cost, not relieve it.
         img.style.mixBlendMode = 'lighten';
-        // .door-visual-piece is opacity: 0 in CSS (the timeline fades the video
+        // ⚠ YA NO: .door-visual-piece está a opacidad 1 desde el principio (el
+        // fundido se quitó el 2026-11-27 porque aislaba la mezcla; ver la nota
+        // larga junto a .door-visual-cue). Antes decía: opacity 0 en CSS (la
+        // línea de tiempo funde el vídeo
         // in via an inline style, which className does not carry over), so the
         // still has to be made visible explicitly or the swap goes blank.
         img.style.opacity = '1';
@@ -1384,6 +1404,7 @@
     const tagline = document.querySelector('.hero-tagline');
     const heroStatue = document.getElementById('heroStatue');
     const doorPiece = document.getElementById('doorVideo');
+    /* el fundido va en el envoltorio, nunca en la pieza mezclada */
     const doorMark = document.getElementById('doorMarkPath');
     const doorCue = document.querySelector('.door-visual-cue');
     /* the brand mark is a second layer of the same object — every tween that
@@ -1439,7 +1460,8 @@
       // reuses those numbers so the two headings are written together and the
       // piece materialises exactly as the marble does.
       if (doorPiece) {
-        tl.to(doorPiece, { opacity: 1, duration: 4.0, ease: 'sine.out' }, 0.4);
+        /* ⚠ NO SE ANIMA LA OPACIDAD DE LA PIEZA. Ver la nota en .door-visual-cue:
+           cualquier opacidad < 1 aísla la mezcla y saca un recuadro negro. */
         // The turn starts at 2.4s — partway through the 0.4-4.4s fade, not after
         // it. Waiting for the fade to finish left the piece sitting still for too
         // long; starting it while the marble is still coming up means the two
