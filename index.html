@@ -767,16 +767,38 @@
        con el matte negro keyado a transparencia y DESPREMULTIPLICADO — sin dividir
        por el alfa, cada canto semitransparente se compone el doble de oscuro y
        aparece una orla gris, que es el mismo defecto que esto viene a quitar. */
-    .door-visual-stack { position: relative; display: block; line-height: 0; }
-    .door-visual-base {
+    /* ⚠ LA GEOMETRÍA VIVE AQUÍ, EN LA PILA, Y ES LA CORRECCIÓN QUE IMPORTA.
+       Antes la definía el <video> en flujo y el still la rellenaba en absoluto:
+       dos caminos de maquetación distintos para dos capas que tienen que medir
+       exactamente lo mismo. Y divergían — medido en vivo: pila 282, vídeo 254,
+       porque `max-width:90%` en el <video> resolvía contra una pila a la que
+       dimensionaba ÉL MISMO. Es decir, el vídeo se recortaba al 90% de su propio
+       ancho, y después `object-fit:contain` lo apaisaba dentro de esa caja más
+       estrecha: el colgante del still salía 486px de alto y el del vídeo 437,
+       un 11% más pequeño. Al relevarse, encogía.
+       ⚠ Y ÉSTA ES LA RAZÓN DE QUE EN `aromazla.html` SÍ FUNCIONE: allí las dos
+       capas son `position:absolute; inset:0` dentro de la misma caja, así que
+       NINGUNA dimensiona al contenedor y no pueden discrepar. Son idénticas por
+       construcción, no por coincidencia de valores. Aquí ahora es igual.
+       `aspect-ratio` es el de la fuente, 424×730: con la altura puesta, el ancho
+       sale solo y no hay dos cadenas de cálculo que cuadrar a mano. */
+    .door-visual-stack {
+      position: relative;
+      display: block;
+      line-height: 0;
+      height: clamp(161px, 25vh, 236px);
+      aspect-ratio: 424 / 730;
+      /* ahora sí significa algo: se mide contra .door-visual, no contra sí mismo */
+      max-width: 90%;
+    }
+    .door-visual-stack > * {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      pointer-events: none;
-      z-index: 0;
     }
+    .door-visual-base { pointer-events: none; z-index: 0; }
     /* ⚠ EL CAMBIO ES SECO, SIN FUNDIDO, y es la razón por la que el intento
        anterior (commit f8fe0ce, «la opacidad aislaba la mezcla») tuvo que quitar
        el fundido en vez de arreglarlo: cualquier `opacity` ENTRE 0 y 1 crea un
@@ -787,7 +809,6 @@
        invisible. A 0 y a 1 no hay aislamiento; el problema vive sólo en medio. */
     .door-visual-stack.is-playing .door-visual-base { opacity: 0; }
     .door-visual-piece {
-      position: relative;
       z-index: 1;
       /* invisible hasta que de verdad reproduzca: así el matte negro no llega a
          pintarse, ni siquiera un fotograma. Sustituye al `poster`, que era
@@ -799,10 +820,6 @@
          pendant is 98.6% of the frame height; the frame is very nearly the
          subject. When the framing changes, rescale these by
          (old pendant % / new pendant %) and the piece stays put. */
-      height: clamp(161px, 25vh, 236px);
-      width: auto;
-      max-width: 90%;
-      object-fit: contain;
       pointer-events: none;
       /* Mirrors the aromazla pieces card recipe — single hardcoded MP4
          (black matte) + mix-blend-mode: lighten ALWAYS on. The blend
@@ -819,7 +836,7 @@
        Sized to hold that side of the composition; tuned against the bust's
        measured on-screen height, not guessed. */
     @media (min-width: 1024px) {
-      .door-visual-piece { height: clamp(300px, 54vh, 640px); }
+      .door-visual-stack { height: clamp(300px, 54vh, 640px); }
     }
     /* The LPM still no longer needs sizing of its own. It is frame 0 of the
        very same file, cropped identically, so it inherits .door-visual-piece
@@ -931,7 +948,7 @@
       .hero-name { max-width: min(78vw, 360px); }
 
       /* la pieza, protagonista */
-      .door-visual-piece { height: clamp(226px, 34vh, 320px); }
+      .door-visual-stack { height: clamp(226px, 34vh, 320px); }
 
       /* ⚠ EL RÓTULO SE ACERCA A LA PIEZA, no se aleja. Son una unidad: con el
          hueco de antes (hasta 32px) y el colgante más grande, AROMAZLA se leía
