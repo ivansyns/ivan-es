@@ -799,6 +799,21 @@
       object-fit: contain;
     }
     .door-visual-base { pointer-events: none; z-index: 0; }
+    /* ⚠ EL REVELADO ES UNA CURVA, NO UN FUNDIDO LINEAL. Tres tramos, y el
+       primero es el que hace que no se lea como «una imagen que aparece»:
+       arranca de 0 y sube MUY poco durante el primer tercio (hasta .18), de modo
+       que lo primero que el ojo capta ya se está moviendo — hay movimiento antes
+       de que haya forma reconocible. Un fundido lineal enseña un fotograma casi
+       completo a mitad de camino, y entonces vuelve a parecer una foto que entra.
+       ⚠ EL VÍDEO YA ESTÁ REPRODUCIENDO ANTES DE QUE EMPIECE. Es la condición de
+       que no haya fotograma congelado en ningún instante: la clase la pone el
+       evento `playing`, no `canplay`. */
+    @keyframes colgante-revelado {
+      0%   { opacity: 0 }
+      34%  { opacity: .18 }
+      68%  { opacity: .72 }
+      100% { opacity: 1 }
+    }
     /* ⚠ EL CAMBIO ES SECO, SIN FUNDIDO, y es la razón por la que el intento
        anterior (commit f8fe0ce, «la opacidad aislaba la mezcla») tuvo que quitar
        el fundido en vez de arreglarlo: cualquier `opacity` ENTRE 0 y 1 crea un
@@ -830,7 +845,12 @@
       mix-blend-mode: lighten;
       transition: filter 600ms var(--ease-out), transform 600ms var(--ease-out);
     }
-    .door-visual-piece.ready { opacity: 1; }
+    .door-visual-piece.ready {
+      animation: colgante-revelado 1400ms cubic-bezier(.33,.0,.2,1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .door-visual-piece.ready { animation: none; opacity: 1 }
+    }
     /* On desktop the piece is no longer a thumbnail under a heading — it is
        the hero's right-hand subject, opposite a bust that stands 82vh tall.
        Sized to hold that side of the composition; tuned against the bust's
@@ -1236,6 +1256,32 @@
          Add a second panel back and the track transforms, the blend isolates,
          and the matte returns as a black box. -->
     <a href="aromazla.html" class="door-visual hero-door" aria-label="Enter Aromazla — jewellery collection">
+      <!-- ⚠ NO HAY IMAGEN DE RESPALDO EN EL CAMINO NORMAL, Y ES UN HALLAZGO MEDIDO,
+           no una simplificación. Ivan, 2026-12-02: «un revelado de la nada a menos
+           transparente a verlo moverse, así quizá no haga falta la imagen sin
+           fondo». Tenía razón y yo había generalizado mal el fallo anterior.
+           LO QUE SE MIDIÓ: con el vídeo a opacidad 0,15 / 0,35 / 0,5 / 0,75 / 1, el
+           píxel de la esquina del matte da (38,36,30) en los cinco casos, contra un
+           suelo de (39,37,32) — desvío 2. El matte NO aparece a ninguna opacidad.
+           POR QUÉ: `opacity` en el PROPIO elemento no aísla su `mix-blend-mode`. El
+           elemento se compone en un búfer y ese búfer se mezcla DESPUÉS con el fondo
+           de la página, así que sigue habiendo fondo contra el que comparar: y
+           `lighten(suelo, negro × α)` es `suelo` para cualquier α. Lo que sí aísla es
+           una opacidad, un transform o un filtro en un ANCESTRO — que es exactamente
+           lo que pasaba en el commit f8fe0ce, y de ahí vino la regla equivocada de
+           «nada de fundidos aquí». Comprobado además que hoy ningún ancestro de la
+           pila aísla nada.
+           ⚠ SI ALGÚN DÍA SE LE PONE UNA ANIMACIÓN DE OPACIDAD O UN TRANSFORM A
+           `.opening`, A `.hero` O A LA PILA, EL MARCO NEGRO VUELVE. Ésa es la
+           condición de la que depende todo esto, y no se ve leyendo este bloque.
+           El still de alfa (`equinoccio-hero-still.webp`) sigue en el proyecto y
+           sigue usándose, pero sólo en el respaldo de Modo de Bajo Consumo, donde no
+           hay vídeo que revelar y la imagen ES el contenido.
+           ⚠ EL `poster` SIGUE FUERA. Era RGB opaco con matte negro puro y el
+           navegador lo pinta antes de que haya vídeo, en un momento en que no hay
+           opacidad que lo salve.
+
+           Nota histórica, que explica por qué esto estuvo mal dos veces: -->
       <!-- ⚠ EL MARCO NEGRO AL CARGAR ERA EL `poster` (Ivan, 2026-12-02). El póster
            era `equinoccio-hero-poster.webp`: RGB OPACO con matte negro puro —
            medido (0,0,0,255) en los cuatro cantos—, y el navegador lo pinta ANTES
@@ -1250,8 +1296,6 @@
            salir negro. El vídeo la conserva porque su matte sí es negro, pero
            sólo se pinta cuando ya está reproduciendo. -->
       <span class="door-visual-stack">
-        <img class="door-visual-base" src="assets/p1/equinoccio-hero-still.webp"
-             alt="" aria-hidden="true" width="424" height="730" fetchpriority="high" decoding="async">
         <video disablepictureinpicture class="door-visual-piece" id="doorVideo" loop muted playsinline
                preload="metadata" aria-hidden="true">
           <source src="assets/p1/equinoccio-hero.webm" type="video/webm">
