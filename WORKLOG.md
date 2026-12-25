@@ -296,3 +296,18 @@ EOF
 6. The Google Fonts `<link>` means the site is **not** self-hosting fonts, which the launch
    checklist requires. Pre-existing, untouched here.
 7. `insights/script.js` 404s locally — that is Vercel injecting it in production, not a fault.
+
+## 2026-12-25 · Trials for the statue (nothing in the site has changed)
+
+In `_qa/` (not in git), served from the site's root: `one-thing.html` + `one-thing.js` is the live trial: bust and mark as one
+thing, seven finishes, the choice is Ivan's. `one-object.*` / `finishes.html` (half one, half the other) was rejected by him.
+All of them replace `mark-fog.js`: about 5 % of the processor instead of 17 to 21 %, and if the browser loses its graphics the photograph returns.
+Later that day Ivan asked for the logo to lead, not the marble: `logo-first.html` + `logo-first.js` is now the live trial (seven finishes, a slider for how much marble shows).
+He found `logo-first` too pixelated beside Abacus's statue. Reason: every spot was filled, one particle per pixel in rows. `logo-light.html` + `logo-light.js`
+is now the live trial: particles only where light falls (shadow is their absence), drawn at 1.5 times the screen. About 45 to 50 frames a second moving at 1920, 54 at rest.
+Then he asked for statue and logo as two layers with different particles: `two-layers.html` + `two-layers.js`, now the live trial. Marble in sand; logo in pearls, threads, lines or mist, before or behind.
+
+**Chosen by Ivan: logo behind, at its faintest. Now in the site (local, not deployed).** At that setting the logo's own grains are gone and only its shapes remain,
+as thinner sand in the marble, so nothing else is drawn. `assets/statue-sand.js` + `assets/statue-light.webp` (made by `_qa/make-statue-light.mjs`) replace
+`assets/mark-fog.js`, which nothing uses any more. At rest in Edge at 1920: about 6 % of the main thread against 24 % for the fog, 60 frames a second.
+Checked: graphics lost (the photograph returns), less motion (drawn still), 390 px.

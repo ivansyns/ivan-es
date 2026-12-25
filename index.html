@@ -1008,31 +1008,17 @@
       .hero-name path { fill-opacity: 1; }
     }
   
-      /* ─── the Aromazla mark dissolving into the marble it was traced from ──
-         No WebGL. The logo is a second <img> stacked on the statue with the
-         SAME class, so it inherits every rule the statue has — position, size,
-         the scaleX(-1) flip, the GSAP parallax — and can never drift out of
-         register. A tileable fbm mask cuts the openings; sliding
-         mask-position animates it on the compositor, no per-frame JS.
-         ⚠ The two files share one 1011x1300 canvas and agree to 94.6% IoU,
-         which is why the fog opens INSIDE one outline rather than between two. */
-      /* the mark <img> is only the SOURCE — mark-fog.js draws it into a
-         canvas and erases the fog through it, so the vapour lives inside the
-         silhouette and never touches the surroundings.
-         ⚠ IT MUST NOT BE LAID OUT. It first carried .hero-statue so it would
-         inherit the bust's position, size and flip for free — which works
-         only while that class is absolute. Under 1024px .hero-statue turns
-         static with order:2, so a second element carrying it became a second
-         in-flow item and the mark landed BELOW the bust instead of on it.
-         Registration now comes from measuring the bust itself, which is
-         exact at every width because both assets are the same 1011x1300
-         frame. Kept in the document (not created in JS) so the fetch starts
-         with the markup; 1px and invisible so it can never affect layout. */
-      .hero-mark-src{position:absolute;left:0;top:0;width:1px;height:1px;
+      /* ─── the bust as fine sand, the Aromazla mark left in it ──
+         statue-sand.js lays its canvas over the bust and hides the photograph;
+         without WebGL2 the photograph stays. #heroLight is only the SOURCE of
+         where light falls. ⚠ IT MUST NOT BE LAID OUT: 1px, invisible and
+         absolute, or it becomes a second in-flow item under 1024px. It is in
+         the document (not made in JS) so its fetch starts with the markup. */
+      .hero-light-src{position:absolute;left:0;top:0;width:1px;height:1px;
         opacity:0;pointer-events:none;visibility:hidden}
       /* ⚠ z-index 2: .hero-statue is z-index 1, so a canvas at auto paints
          UNDER the bust and is invisible however correct its contents are */
-      .markfog{position:absolute;pointer-events:none;z-index:2}
+      .statue-sand{position:absolute;pointer-events:none;z-index:2}
       /* ─── LEGAL STRIP ───────────────────────────────────────────────────────
        Thin, fixed to the bottom, on every page. LSSI art. 10 wants the legal
        notice reachable from anywhere, and the panel layout here has no footer to
@@ -1185,10 +1171,10 @@
     <img class="hero-statue" id="heroStatue"
          src="assets/mm-cutout.webp" alt="" aria-hidden="true"
          decoding="async" fetchpriority="low" />
-    <!-- the brand mark. Texture source only — never laid out, never visible;
-         mark-fog.js reads it and registers the canvas to the bust above. -->
-    <img class="hero-mark-src" id="heroMark"
-         src="assets/aromazla-logo-aligned.webp" alt="" aria-hidden="true"
+    <!-- where light falls on the bust, thinner over the brand mark's shapes.
+         Source only — never laid out, never visible; read by statue-sand.js. -->
+    <img class="hero-light-src" id="heroLight"
+         src="assets/statue-light.webp" alt="" aria-hidden="true"
          decoding="async" fetchpriority="low" />
     <div class="hero-frame">
       <div class="hero-plate">
@@ -1718,7 +1704,7 @@
       });
     }
   </script>
-<script src="assets/mark-fog.js"></script>
+<script type="module" src="assets/statue-sand.js"></script>
 <script type="module">
   /* M-18 · moire-rays. These numbers were chosen by Ivan in the catalogue's own
      M-18 page (Animated + On black), so they are his, not defaults:
