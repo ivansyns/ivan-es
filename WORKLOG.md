@@ -311,3 +311,5 @@ Then he asked for statue and logo as two layers with different particles: `two-l
 as thinner sand in the marble, so nothing else is drawn. `assets/statue-sand.js` + `assets/statue-light.webp` (made by `_qa/make-statue-light.mjs`) replace
 `assets/mark-fog.js`, which nothing uses any more. At rest in Edge at 1920: about 6 % of the main thread against 24 % for the fog, 60 frames a second.
 Checked: graphics lost (the photograph returns), less motion (drawn still), 390 px.
+
+**A finger on the statue (same day):** on a phone a tap bursts the sand open and it closes again; it follows a finger that stays. Scrolling is never held back. Pushed past the check with Ivan's order; its findings were the known ones (legal pages, hidden work pages).
