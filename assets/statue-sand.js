@@ -42,8 +42,8 @@ async function statue() {
   void main() {
     float s = aHome.z, t = uTime + s * 40.0;
     vec2 home = aHome.xy + (0.0006 * vec2(sin(t * 1.1), cos(t * 0.9 + s * 23.0)) - 0.00105 * vec2(sin(uTime * 0.43), cos(uTime * 0.34))) * (1.0 - uStill) - uLean;
-    vec2 v = aVel, p = aPos, away = p - uHand.xy; float d = length(away), finger = step(0.15, uReach), wild = fract(s * 53.7), reach = uReach * mix(1.0, 0.45 + 0.85 * wild * wild + 0.1 * sin(atan(away.y, away.x) * 5.0 + uTime * 3.0), finger);      // under a finger every grain flies its own way
-    if (d < reach) { float f = 1.0 - d / reach; vec2 k = away / max(d, 1e-4); v += (k + vec2(-k.y, k.x) * 0.7) * f * f * uDt * uHand.z * mix(1.0, 0.5 + 1.3 * fract(s * 31.1), finger); }
+    vec2 v = aVel, p = aPos, away = p - uHand.xy; float d = length(away);
+    if (d < uReach) { float f = 1.0 - d / uReach; vec2 k = away / max(d, 1e-4); v += (k + vec2(-k.y, k.x) * 0.7) * f * f * uDt * uHand.z; }
     v = (v + (home - p) * 26.0 * uPull * (0.75 + 0.5 * fract(s * 7.13)) * uDt) * exp(-6.4 * uDt);
     p = uStill > 0.5 ? home : p + v * uDt;
     vPos = p; vVel = v; vColor = vec3(0.86, 0.80, 0.72) * (0.4 + 0.66 * aHome.w);
@@ -98,7 +98,7 @@ async function statue() {
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uStill, quiet ? 1 : 0); gl.uniform2f(u.uScale, 2 * box.h / box.W, 2 * box.h / box.H); gl.uniform2f(u.uLean, ...lean);
       gl.uniform1f(u.uPull, Math.min(1, 0.004 + ((shown ? now - shown : 0) / 3200) ** 2)); gl.uniform1f(u.uDt, shown ? dt : 0);
-      gl.uniform1f(u.uPx, 1.95 * box.h / h * box.fine * (small ? 1.25 : 1)); gl.uniform1f(u.uReach, hand.finger ? 0.27 : 0.12); gl.uniform3f(u.uHand, hand.x, hand.y, 2.2 + 7 * Math.min(1, hand.speed) + 20 * hand.burst);
+      gl.uniform1f(u.uPx, 1.95 * box.h / h * box.fine * (small ? 1.25 : 1)); gl.uniform1f(u.uReach, hand.finger ? 0.15 : 0.12); gl.uniform3f(u.uHand, hand.x, hand.y, 2.2 + 7 * Math.min(1, hand.speed) + 8 * hand.burst);
       gl.bindVertexArray(vaos[turn]); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, state[1 - turn]);
       gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback();
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindVertexArray(null);
@@ -111,20 +111,23 @@ async function statue() {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(cv);
   document.addEventListener('visibilitychange', go); addEventListener('resize', go);
   if (!quiet) {
-    addEventListener('pointermove', (e) => {
-      if (!box || (e.pointerType === 'touch' && !hand.down)) return;
-      const x = (e.clientX - box.x) / box.h, y = -(e.clientY - box.y) / box.h, dt = Math.max(8, e.timeStamp - hand.at);
-      hand.speed = Math.min(1, hand.speed + Math.hypot(x - hand.x, y - hand.y) / dt * 90); hand.x = x; hand.y = y; hand.at = e.timeStamp; moved = performance.now();
+    const follow = (cx, cy, at) => {
+      const x = (cx - box.x) / box.h, y = -(cy - box.y) / box.h, dt = Math.max(8, at - hand.at);
+      hand.speed = Math.min(1, hand.speed + Math.hypot(x - hand.x, y - hand.y) / dt * 90); hand.x = x; hand.y = y; hand.at = at; moved = performance.now();
       if (Math.abs(x) < 0.5 && Math.abs(y) < 0.62) near = moved;
-    }, { passive: true });
+    };
+    addEventListener('pointermove', (e) => { if (box && e.pointerType !== 'touch') follow(e.clientX, e.clientY, e.timeStamp); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { if (!hand.finger) hand.x = hand.y = 9; });
-    // a finger: the sand bursts open where it lands, follows it while it stays, and closes again. Scrolling is never held back.
-    addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || !box) return;
-      lay(); const x = (e.clientX - box.x) / box.h, y = -(e.clientY - box.y) / box.h; if (Math.abs(x) > 0.45 || Math.abs(y) > 0.55) return;
+    // A finger: the same round opening as the mouse. It opens where the finger lands, follows it while it stays and closes after it.
+    // Touch events, not pointer events: the browser stops sending those the moment the page begins to scroll. Scrolling is never held back;
+    // a sideways drag belongs to the sand (touch-action: pan-y on the hero, in index.html).
+    addEventListener('touchstart', (e) => {
+      if (!box || e.touches.length > 1) return;
+      lay(); const t = e.touches[0], x = (t.clientX - box.x) / box.h, y = -(t.clientY - box.y) / box.h; if (Math.abs(x) > 0.5 || Math.abs(y) > 0.6) return;
       Object.assign(hand, { x, y, at: e.timeStamp, burst: 1, speed: 0, finger: true, down: true }); near = moved = performance.now(); go();
     }, { passive: true });
-    for (const over of ['pointerup', 'pointercancel']) addEventListener(over, () => { if (hand.down) { hand.down = false; hand.until = performance.now() + 220; near = performance.now(); } }, { passive: true });
+    addEventListener('touchmove', (e) => { if (hand.down) { lay(); follow(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp); near = moved; } }, { passive: true });
+    for (const over of ['touchend', 'touchcancel']) addEventListener(over, () => { if (hand.down) { hand.down = false; hand.until = performance.now() + 220; near = performance.now(); } }, { passive: true });
   }
   go();
 }

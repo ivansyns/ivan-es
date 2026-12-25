@@ -1019,6 +1019,8 @@
       /* ⚠ z-index 2: .hero-statue is z-index 1, so a canvas at auto paints
          UNDER the bust and is invisible however correct its contents are */
       .statue-sand{position:absolute;pointer-events:none;z-index:2}
+      /* a sideways finger on the hero moves the sand; up and down scrolls the page, two fingers zoom */
+      .hero{touch-action:pan-y pinch-zoom}
       /* ─── LEGAL STRIP ───────────────────────────────────────────────────────
        Thin, fixed to the bottom, on every page. LSSI art. 10 wants the legal
        notice reachable from anywhere, and the panel layout here has no footer to

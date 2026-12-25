@@ -313,3 +313,4 @@ as thinner sand in the marble, so nothing else is drawn. `assets/statue-sand.js`
 Checked: graphics lost (the photograph returns), less motion (drawn still), 390 px.
 
 **A finger on the statue (same day):** on a phone a tap bursts the sand open and it closes again; it follows a finger that stays. Scrolling is never held back. Pushed past the check with Ivan's order; its findings were the known ones (legal pages, hidden work pages).
+Corrected the same day: the burst came out as a star, because five waves had been added round its edge. It is now the same round opening as the mouse's, and the sand follows a dragged finger (touch events; `touch-action: pan-y` on the hero, so a sideways drag moves the sand and up and down scrolls).
